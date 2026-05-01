@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desmembrador Pro Machado v9</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --bg: #0f2027;
+            --glass: rgba(255, 255, 255, 0.15);
+            --success: #2ecc71;
+            --success-dark: #27ae60;
+            --danger: #ff4d4d;
+            --primary-dark: #0099cc;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #2c5364);
+            color: white;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .header-img {
+            width: 80px;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(0,210,255,0.3));
+        }
+
+        .gta-logo {
+            text-align: left;
+            line-height: 0.9;
+        }
+
+        .gta-text {
+            font-family: 'Arial Black', 'Arial Bold', sans-serif;
+            font-size: 1.6rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: -1.5px;
+            text-shadow: 
+                -2px -2px 0 #000,  
+                 2px -2px 0 #000,
+                -2px  2px 0 #000,
+                 2px  2px 0 #000,
+                 0    3px 10px rgba(0,0,0,0.8);
+            display: block;
+            transform: skew(-5deg);
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .tela { display: none; }
+        .active { display: block; animation: slideUp 0.4s ease; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { text-align: center; font-size: 1rem; color: var(--primary); margin-bottom: 20px; opacity: 0.7; letter-spacing: 1px; }
+
+        .section {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            background: #000;
+            border: 1px solid #333;
+            color: #00ffcc;
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        /* BOTÕES 3D MODERNIZADOS */
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.1s ease;
+            position: relative;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        /* Efeito de Profundidade (Botão Azul) */
+        .btn-gerar {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 6px 0 var(--primary-dark), 0 8px 15px rgba(0,0,0,0.4);
+        }
+
+        .btn-gerar:active {
+            box-shadow: 0 2px 0 var(--primary-dark);
+            transform: translateY(4px);
+        }
+
+        /* Efeito de Profundidade (Botão Verde) */
+        .btn-pdf {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 6px 0 var(--success-dark), 0 8px 15px rgba(0,0,0,0.4);
+            margin-top: 10px;
+        }
+
+        .btn-pdf:active {
+            box-shadow: 0 2px 0 var(--success-dark);
+            transform: translateY(4px);
+        }
+
+        /* Efeito de Profundidade (Botão Voltar) */
+        .btn-voltar {
+            background: #555;
+            color: white;
+            box-shadow: 0 6px 0 #333, 0 8px 15px rgba(0,0,0,0.4);
+            margin-top: 20px;
+        }
+
+        .btn-voltar:active {
+            box-shadow: 0 2px 0 #333;
+            transform: translateY(4px);
+        }
+
+        .footer-obs {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--danger);
+            border-radius: 10px;
+            color: var(--danger);
+            font-weight: 900;
+            font-size: 0.85rem;
+            text-align: center;
+            text-transform: uppercase;
+            line-height: 1.4;
+        }
+
+        #visualizador-pdf {
+            background: white;
+            color: #222;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+        }
+
+        .item-pdf {
+            font-family: 'Courier New', monospace;
+            border-bottom: 1px solid #eee;
+            padding: 6px 0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="tela1" class="container tela active">
+    
+    <div class="header-wrapper">
+        <img src="https://i.ibb.co/b52HfLqw/file-00000000016471f59cb94b987591d5f0.png" alt="Logo Icon" class="header-img">
+        <div class="gta-logo">
+            <span class="gta-text">DESDOBRAMENTO</span>
+            <span class="gta-text" style="font-size: 1.3rem;">DA LOTOFÁCIL</span>
+        </div>
+    </div>
+
+    <h1>Painel de Controle Machado</h1>
+    
+    <div class="section">
+        <label style="font-size: 0.8rem; display: block; margin-bottom: 5px;">MODO 15 DEZENAS (Último Resultado)</label>
+        <input type="text" id="in15" placeholder="Digite as 15 que saíram">
+        <button class="btn-gerar" onclick="processar(15, 10, 'in15', 'base15')">Processar Modo 1</button>
+    </div>
+
+    <div class="section">
+        <label style="font-size: 0.8rem; display: block; margin-bottom: 5px;">MODO 10 DEZENAS (As que não saíram)</label>
+        <input type="text" id="in10" placeholder="Digite as 10 que faltam">
+        <button class="btn-gerar" onclick="processar(10, 5, 'in10', 'base10')">Processar Modo 2</button>
+    </div>
+
+    <button class="btn-pdf" onclick="abrirVisualizacao()">Exportar para Pasta (PDF)</button>
+    <div id="msg" style="text-align: center; color: var(--success); font-size: 0.8rem; margin-top: 10px;"></div>
+
+    <div class="footer-obs">
+        OBS.: USAR O ÚLTIMO RESULTADO PARA O PRIMEIRO CAMPO E AS QUE NÃO SAIRAM, COLOCAR NO SEGUNDO CAMPO PARA SER FEITO O DESDOBRAMENTO. AO FINALIZAR, JUNTE AS DEZENAS DA FORMA QUE PREFERIR.
+    </div>
+</div>
+
+<div id="tela2" class="container tela">
+    <h1>Salvar Relatório</h1>
+    <div id="area-impressao">
+        <div id="visualizador-pdf"></div>
+    </div>
+    <button class="btn-pdf" onclick="salvarNaPasta()">Escolher Pasta e Salvar</button>
+    <button class="btn-voltar" onclick="voltar()">❮ Voltar para Editar</button>
+</div>
+
+<script>
+    let db = {
+        base15: { titulo: "DESDOBRAMENTO 15 DEZENAS", jogos: [], info: "" },
+        base10: { titulo: "DESDOBRAMENTO 10 DEZENAS", jogos: [], info: "" }
+    };
+
+    function processar(req, tam, id, key) {
+        const val = document.getElementById(id).value;
+        let nums = val.split(/[\s,\-]+/).filter(x => x !== "").map(Number);
+        nums = [...new Set(nums)].sort((a,b) => a-b);
+
+        if(nums.length < req) return alert(`Insira ${req} dezenas.`);
+
+        const base = nums.slice(0, req);
+        db[key].info = base.join(" - ");
+        db[key].jogos = [];
+
+        for(let i=0; i<10; i++) {
+            let j = [...base].sort(() => Math.random() - 0.5).slice(0, tam).sort((a,b) => a-b);
+            db[key].jogos.push({
+                n: j.map(x => x.toString().padStart(2, '0')).join(' '),
+                p: j.filter(x => x % 2 === 0).length,
+                i: tam - j.filter(x => x % 2 === 0).length
+            });
+        }
+        document.getElementById('msg').innerText = "✓ Jogos prontos para exportação!";
+    }
+
+    function abrirVisualizacao() {
+        let html = `<h2 style="text-align:center; margin-top:0;">Relatório de Jogos</h2>`;
+        let tem = false;
+
+        Object.values(db).forEach(set => {
+            if(set.jogos.length > 0) {
+                tem = true;
+                html += `<div style="margin-top:15px; border-top:1px solid #444;">
+                    <p style="font-size:12px; font-weight:bold; color:#3a7bd5; margin-bottom:2px;">${set.titulo}</p>
+                    <p style="font-size:10px; color:#666; margin-bottom:8px;">Base: ${set.info}</p>`;
+                set.jogos.forEach((j, i) => {
+                    html += `<div class="item-pdf">
+                        <span>${i+1}: <strong>${j.n}</strong></span>
+                        <span style="font-size:10px;">${j.p}P | ${j.i}Í</span>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+        });
+
+        if(!tem) return alert("Gere os jogos antes de exportar.");
+        
+        document.getElementById('visualizador-pdf').innerHTML = html;
+        document.getElementById('tela1').classList.remove('active');
+        document.getElementById('tela2').classList.add('active');
+    }
+
+    function salvarNaPasta() {
+        const element = document.getElementById('visualizador-pdf');
+        const opt = {
+            margin: 0.5,
+            filename: 'Jogos_Gerados_Machado.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
+    function voltar() {
+        document.getElementById('tela2').classList.remove('active');
+        document.getElementById('tela1').classList.add('active');
+    }
+</script>
+</body>
+</html>
